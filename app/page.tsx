@@ -41,7 +41,7 @@ export default function HomePage() {
       <div className="mb-9 flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow">A collection with purpose</p><h2 className="mt-3 text-[34px] font-semibold tracking-[-.06em] sm:text-[42px]">Find the right thing.</h2><p className="mt-2 text-[14px] text-[#778279]">Useful gear, ready for a new idea.</p></div><Link href="/catalog" className="btn btn-secondary">See everything <ArrowRight size={15} /></Link></div>
       <FeaturedEquipment />
     </div></section>
-    <section className="section-space"><div className="page-wrap">
+    <section id="how-it-works" className="section-space scroll-mt-20"><div className="page-wrap">
       <div className="mx-auto mb-11 max-w-xl text-center"><p className="eyebrow">Easy from start to finish</p><h2 className="mt-3 text-[34px] font-semibold tracking-[-.06em] sm:text-[42px]">Good gear. Good neighbors.</h2><p className="mt-3 text-[14px] leading-6 text-[#748077]">Skip the back-and-forth. Everything you need to borrow well lives in one place.</p></div>
       <div className="grid gap-5 md:grid-cols-3">{steps.map(({ number, title, text, icon: Icon }) => <div key={number} className="card relative p-6 sm:p-7"><span className="absolute right-6 top-6 text-[11px] font-bold text-[#a1aba2]">{number}</span><div className="mb-7 grid size-12 place-items-center rounded-[16px] bg-[#edf3e9] text-[#43744e]"><Icon size={22} /></div><h3 className="text-[19px] font-bold tracking-[-.04em]">{title}</h3><p className="mt-2 max-w-[290px] text-[13px] leading-6 text-[#758078]">{text}</p></div>)}</div>
     </div></section>

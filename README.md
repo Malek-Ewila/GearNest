@@ -38,6 +38,14 @@ Community equipment inventory and reservation platform built with Next.js, Bette
    SEED_MEMBER_PASSWORD=gearnest-member-demo-123
    ```
 
+   Google sign-in is optional. Create an OAuth 2.0 Web application in the Google Cloud Console, add
+   `http://localhost:3000/api/auth/callback/google` as an authorized redirect URI, then set:
+
+   ```env
+   GOOGLE_CLIENT_ID=your-google-client-id
+   GOOGLE_CLIENT_SECRET=your-google-client-secret
+   ```
+
 3. **Start MySQL** (or point `DATABASE_URL` to your own MySQL 8+ server)
 
    ```bash

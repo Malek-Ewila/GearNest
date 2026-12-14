@@ -16,6 +16,9 @@ export function createAuth(database: typeof DbType) {
     trustedOrigins.push("http://192.168.1.10:3000");
   }
 
+  const googleClientId = process.env.GOOGLE_CLIENT_ID;
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+
   return betterAuth({
     appName: "GearNest",
     baseURL: process.env.BETTER_AUTH_URL,
@@ -25,6 +28,11 @@ export function createAuth(database: typeof DbType) {
       schema: { user: users, session: sessions, account: accounts, verification: verifications },
     }),
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
+    socialProviders: {
+      ...(googleClientId && googleClientSecret
+        ? { google: { clientId: googleClientId, clientSecret: googleClientSecret } }
+        : {}),
+    },
     user: {
       additionalFields: {
         role: { type: "string", required: false, defaultValue: "member", input: false },
