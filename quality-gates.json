@@ -1,0 +1,44 @@
+{
+  "typescript": {
+    "maxErrors": 0
+  },
+  "eslint": {
+    "maxErrors": 0
+  },
+  "build": {
+    "required": true
+  },
+  "unitTests": {
+    "required": true,
+    "maxFailed": 0
+  },
+  "e2eTests": {
+    "required": true,
+    "maxFailed": 0,
+    "allowSkipped": false
+  },
+  "dependencyAudit": {
+    "maxCritical": 0,
+    "maxHigh": 0
+  },
+  "zap": {
+    "required": true,
+    "maxHigh": 0,
+    "maxMedium": null
+  },
+  "accessibility": {
+    "failOnImpacts": ["critical", "serious"],
+    "maxViolations": 0
+  },
+  "lighthouse": {
+    "required": true,
+    "preset": "desktop",
+    "pages": ["/", "/catalog", "/sign-in"],
+    "thresholds": {
+      "performance": 0.8,
+      "accessibility": 0.9,
+      "best-practices": 0.9,
+      "seo": 0.8
+    }
+  }
+}

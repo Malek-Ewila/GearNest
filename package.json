@@ -8,6 +8,15 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
+    "lint": "eslint .",
+    "test:e2e:db": "tsx scripts/test-db-reset.ts",
+    "test:e2e": "npm run test:e2e:db && playwright test",
+    "test:e2e:full": "npm run build && npm run test:e2e",
+    "test:accessibility": "npm run test:e2e:db && playwright test e2e/accessibility.spec.ts",
+    "audit:deps": "npm audit --json",
+    "audit:lighthouse": "tsx scripts/lighthouse-audit.ts",
+    "audit:zap": "tsx scripts/zap-baseline.ts",
+    "quality:audit": "tsx scripts/quality-audit.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",
@@ -26,13 +35,24 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "drizzle-kit": "^0.31.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.4.6",
+    "lighthouse": "^13.8.0",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.20.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true
   }
 }

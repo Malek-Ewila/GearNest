@@ -2,5 +2,9 @@ node_modules/
 .next/
 .env*
 !.env.example
+!.env.test.example
 drizzle/meta/
 *.log
+reports/
+test-results/
+playwright-report/
