@@ -5,6 +5,7 @@ node_modules/
 !.env.test.example
 drizzle/meta/
 *.log
+*.tsbuildinfo
 reports/
 test-results/
 playwright-report/

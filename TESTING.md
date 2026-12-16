@@ -147,12 +147,18 @@ The final audit summary never claims readiness unless the configured gates actua
 - **Screenshot/video traces**: retained only on failed Playwright tests; reports live under gitignored `reports/` and are overwritten on later runs (per-run summaries preserve counts/paths).
 - **No CI pipeline**: tools run locally; Lighthouse CI (`@lhci/cli`) was intentionally not added because a CI server is not configured.
 
-## Current Baseline Findings
+## Current Verified Results
 
-As of the latest verification audit, the quality gates are **not ready**:
+Following remediation of the blocking audit findings, the verified results are:
 
-- ESLint: 5 errors (React `react-hooks/set-state-in-effect` in `app/dashboard/page.tsx`, `app/staff/page.tsx`, `app/staff/reservations/page.tsx`, and `components/SiteHeader.tsx`) and 4 warnings.
-- Axe-core: 6 serious violations across `/`, `/catalog`, `/sign-in`, `/sign-up` (`color-contrast` on multiple elements; `label-content-name-mismatch` on equipment card links on `/` and `/catalog`).
+- ESLint: 0 errors and 4 non-blocking warnings remain (`@next/next/no-img-element`, two `@next/next/no-location-assign-relative-destination`, and `import/no-anonymous-default-export`).
+- TypeScript (`npm run typecheck`): passed.
+- Production build (`npm run build`): passed.
+- Node unit tests (`npm test`): 6/6 passed.
+- Playwright (`npm run test:e2e`): 14/14 passed.
+- Axe-core accessibility scans: 0 violations across `/`, `/catalog`, `/sign-in`, and `/sign-up`.
 - npm audit: 4 moderate dev-tooling findings via `drizzle-kit` → `esbuild`; 0 high/critical.
 - ZAP passive baseline: 0 high, 2 medium (missing CSP header, missing anti-clickjacking header), 6 low, 2 informational.
-- Lighthouse, TypeScript, production build, Node unit tests, Playwright functional/authz/availability tests, and ZAP high-severity gate pass.
+- Lighthouse: passed the configured desktop thresholds.
+
+These automated checks do not establish complete WCAG compliance or comprehensive security coverage; manual accessibility review and broader security testing are still required.
