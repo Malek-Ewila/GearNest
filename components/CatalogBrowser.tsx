@@ -56,13 +56,13 @@ export function CatalogBrowser() {
       <div className="card mb-8 grid gap-3 p-4 md:grid-cols-[1fr_190px_190px] md:p-5">
         <label className="field relative">
           <span className="sr-only">Search equipment</span>
-          <Search size={18} className="absolute left-4 top-[14px] text-[#839087]" />
+          <Search size={18} className="absolute left-4 top-[14px] text-subtle" />
           <input className="!pl-11" placeholder="Try “camera”, “drill”, “tent”…" value={query} onChange={(event) => setQuery(event.target.value)} />
         </label>
         <label className="field">
           <span className="sr-only">Equipment category</span>
           <span className="relative">
-            <SlidersHorizontal size={15} className="absolute left-3 top-[15px] text-[#76827a]" />
+            <SlidersHorizontal size={15} className="absolute left-3 top-[15px] text-subtle" />
             <select className="!pl-9" value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
               <option value="all">Every category</option>
               {categories.map((category) => (
@@ -81,7 +81,7 @@ export function CatalogBrowser() {
           </select>
         </label>
         <div className="flex flex-wrap items-center gap-3 pt-1 md:col-span-3">
-          <span className="text-[11px] font-bold uppercase tracking-[.08em] text-[#78847b]">Check dates</span>
+          <span className="text-[11px] font-bold uppercase tracking-[.08em] text-subtle">Check dates</span>
           <input
             type="date"
             aria-label="Check availability from date"
@@ -93,9 +93,9 @@ export function CatalogBrowser() {
               if (nextFrom && (!toDate || toDate < nextFrom)) setToDate(nextFrom);
               if (!nextFrom) setToDate("");
             }}
-            className="min-h-10 rounded-xl border border-[#dce3db] bg-white px-3 text-[12px]"
+            className="min-h-10 rounded-xl border border-line-strong bg-surface px-3 text-[12px]"
           />
-          <span className="text-[12px] text-[#8b958d]">→</span>
+          <span className="text-[12px] text-subtle">→</span>
           <input
             type="date"
             aria-label="Check availability to date"
@@ -103,7 +103,7 @@ export function CatalogBrowser() {
             value={toDate}
             disabled={!fromDate}
             onChange={(event) => setToDate(event.target.value)}
-            className="min-h-10 rounded-xl border border-[#dce3db] bg-white px-3 text-[12px] disabled:opacity-50"
+            className="min-h-10 rounded-xl border border-line-strong bg-surface px-3 text-[12px] disabled:opacity-50"
           />
           {fromDate && (
             <button
@@ -112,7 +112,7 @@ export function CatalogBrowser() {
                 setFromDate("");
                 setToDate("");
               }}
-              className="text-[11px] font-bold text-[#246548] hover:underline"
+              className="text-[11px] font-bold text-brand-text hover:underline"
             >
               Reset dates
             </button>
@@ -121,11 +121,11 @@ export function CatalogBrowser() {
       </div>
 
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-[13px] text-[#748077]">
+        <p className="text-[13px] text-muted">
           {loading ? "Finding gear…" : `${visibleItems.length} ${visibleItems.length === 1 ? "item" : "items"} to explore`}
         </p>
-        <span className="hidden items-center gap-1.5 text-[11px] font-semibold text-[#7a877e] sm:flex">
-          <Sparkles size={13} className="text-[#7ba24f]" /> Well cared for by the community
+        <span className="hidden items-center gap-1.5 text-[11px] font-semibold text-subtle sm:flex">
+          <Sparkles size={13} className="text-brand-text" /> Well cared for by the community
         </span>
       </div>
 
@@ -154,11 +154,11 @@ export function CatalogBrowser() {
         </div>
       ) : (
         <div className="card grid justify-items-center px-6 py-16 text-center">
-          <div className="mb-4 grid size-14 place-items-center rounded-full bg-[#edf2e8] text-[#51815e]">
+          <div className="mb-4 grid size-14 place-items-center rounded-full bg-tint-green text-brand-text">
             <Search size={21} />
           </div>
           <h2 className="text-[20px] font-bold tracking-[-.04em]">No gear found</h2>
-          <p className="mt-2 max-w-sm text-[13px] leading-6 text-[#77827a]">
+          <p className="mt-2 max-w-sm text-[13px] leading-6 text-muted">
             Try a different search or choose another category. New pieces find their way here all the time.
           </p>
           <button

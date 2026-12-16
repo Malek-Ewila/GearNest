@@ -93,29 +93,29 @@ export function EquipmentDetails() {
 
   return (
     <main className="page-wrap min-h-[70vh] py-8 sm:py-12">
-      <Link className="mb-6 inline-flex items-center gap-2 text-[12px] font-bold text-[#718078] hover:text-[#246548]" href="/catalog">
+      <Link className="mb-6 inline-flex items-center gap-2 text-[12px] font-bold text-muted hover:text-brand-text" href="/catalog">
         <ArrowLeft size={15} /> Back to collection
       </Link>
       <div className="grid items-start gap-7 lg:grid-cols-[1.15fr_.85fr]">
         <div>
-          <EquipmentArt category={item.categoryName} imageUrl={item.imageUrl} large />
+          <EquipmentArt category={item.categoryName} name={item.name} imageUrl={item.imageUrl} large />
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="card flex gap-3 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-[#eef3e9] text-[#467151]">
+              <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-tint-green text-brand-text">
                 <ShieldCheck size={19} />
               </span>
               <div>
                 <p className="text-[12px] font-bold">Shared with care</p>
-                <p className="mt-1 text-[11px] leading-5 text-[#7b867e]">Every item is looked after by the people who use it.</p>
+                <p className="mt-1 text-[11px] leading-5 text-muted">Every item is looked after by the people who use it.</p>
               </div>
             </div>
             <div className="card flex gap-3 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-[#f4efdf] text-[#9b7e34]">
+              <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-tint-warm text-warning">
                 <Sparkles size={19} />
               </span>
               <div>
                 <p className="text-[12px] font-bold">Ready for more</p>
-                <p className="mt-1 text-[11px] leading-5 text-[#7b867e]">Return it on time so the next project can begin.</p>
+                <p className="mt-1 text-[11px] leading-5 text-muted">Return it on time so the next project can begin.</p>
               </div>
             </div>
           </div>
@@ -124,18 +124,18 @@ export function EquipmentDetails() {
           <div className="mb-5">
             <span className="pill pill-approved">{item.categoryName}</span>
             <h1 className="mt-4 text-[36px] font-semibold leading-tight tracking-[-.07em] sm:text-[46px]">{item.name}</h1>
-            <p className="mt-4 text-[14px] leading-7 text-[#6f7b72]">{item.description}</p>
-            <div className="mt-4 flex items-center gap-2 text-[12px] font-bold text-[#32714e]">
+            <p className="mt-4 text-[14px] leading-7 text-muted">{item.description}</p>
+            <div className="mt-4 flex items-center gap-2 text-[12px] font-bold text-success">
               <Check size={15} />
               {availability === null ? "Checking availability…" : `${availability} of ${item.quantity} available for those dates`}
             </div>
           </div>
           <form onSubmit={submitRequest} className="card grid gap-4 p-5 sm:p-6">
-            <div className="flex items-center gap-2 border-b border-[#edf0eb] pb-4">
-              <CalendarDays size={17} className="text-[#477452]" />
+            <div className="flex items-center gap-2 border-b border-line pb-4">
+              <CalendarDays size={17} className="text-brand-text" />
               <div>
                 <p className="text-[13px] font-bold">Request a reservation</p>
-                <p className="text-[11px] text-[#78837a]">The team will confirm your dates.</p>
+                <p className="text-[11px] text-muted">The team will confirm your dates.</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -194,14 +194,14 @@ export function EquipmentDetails() {
                 )}
               </button>
             )}
-            <p className="text-center text-[10px] leading-5 text-[#859087]">
+            <p className="text-center text-[10px] leading-5 text-subtle">
               Requests are confirmed by the GearNest team before they reserve equipment.
             </p>
           </form>
           {item.usageGuidelines && (
             <div className="card mt-4 p-5">
               <p className="text-[12px] font-bold">A few things to know</p>
-              <p className="mt-2 whitespace-pre-line text-[12px] leading-6 text-[#728076]">{item.usageGuidelines}</p>
+              <p className="mt-2 whitespace-pre-line text-[12px] leading-6 text-muted">{item.usageGuidelines}</p>
             </div>
           )}
         </div>

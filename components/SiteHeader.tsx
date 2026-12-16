@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { LogOut, Menu, Moon, Sun, X } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { authClient } from "@/lib/auth-client";
 
 /** Enter compact mode after this scroll offset. */
@@ -12,14 +12,35 @@ const SCROLL_IN = 32;
 const SCROLL_OUT = 8;
 
 const linkBase =
-  "whitespace-nowrap text-[13px] font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#246548]";
+  "whitespace-nowrap text-[13px] font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+const THEME_EVENT = "gearnest-theme-change";
+
+function subscribeToTheme(onStoreChange: () => void) {
+  window.addEventListener(THEME_EVENT, onStoreChange);
+  return () => window.removeEventListener(THEME_EVENT, onStoreChange);
+}
+
+function getThemeSnapshot() {
+  return document.documentElement.dataset.theme === "dark";
+}
+
+function getServerThemeSnapshot() {
+  return false;
+}
 
 export function SiteHeader() {
   const { data: session } = authClient.useSession();
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const [lastPath, setLastPath] = useState(path);
   const [scrolled, setScrolled] = useState(false);
-  const [dark, setDark] = useState(false);
+  const dark = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
+
+  if (lastPath !== path) {
+    setLastPath(path);
+    setOpen(false);
+  }
 
   // Scroll state with hysteresis so the bar does not flicker around the threshold.
   useEffect(() => {
@@ -44,11 +65,7 @@ export function SiteHeader() {
     };
   }, []);
 
-  // Close the mobile drawer on navigation or Escape.
-  useEffect(() => {
-    setOpen(false);
-  }, [path]);
-
+  // Close the mobile drawer on Escape.
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -58,29 +75,15 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  // Restore a previously chosen theme once on mount.
-  useEffect(() => {
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem("gearnest-theme");
-    } catch {
-      stored = null;
-    }
-    if (stored === "dark" || stored === "light") {
-      setDark(stored === "dark");
-      document.documentElement.dataset.theme = stored;
-    }
-  }, []);
-
   function toggleTheme() {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.dataset.theme = next ? "dark" : "light";
+    const theme = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
     try {
-      window.localStorage.setItem("gearnest-theme", next ? "dark" : "light");
+      window.localStorage.setItem("gearnest-theme", theme);
     } catch {
       // Storage can be unavailable in private browsing; the toggle still works.
     }
+    window.dispatchEvent(new Event(THEME_EVENT));
   }
 
   const role = (session?.user as { role?: string } | undefined)?.role;
@@ -90,10 +93,11 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 h-20 w-full px-3 pt-2 sm:px-6 sm:pt-3">
       <div
-        className={`mx-auto grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 transition-all duration-300 ease-out ${
+        data-compact={scrolled ? "true" : undefined}
+        className={`glass-nav mx-auto grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 transition-all duration-300 ease-out ${
           scrolled
-            ? "h-14 max-w-[760px] rounded-full border border-[#dce2d8] bg-[#f7f8f4]/95 px-3 shadow-[0_12px_32px_rgba(28,42,34,0.10)] backdrop-blur-xl sm:px-5"
-            : "h-16 max-w-[1160px] rounded-2xl border border-transparent bg-[#f7f8f4]/80 px-2 backdrop-blur-md sm:px-4"
+            ? "h-14 max-w-[760px] rounded-full border border-line px-3 shadow-[var(--shadow-nav)] sm:px-5"
+            : "h-16 max-w-[1160px] rounded-2xl border border-transparent px-2 sm:px-4"
         }`}
       >
         {/* Left zone: links on desktop, menu toggle on mobile */}
@@ -103,7 +107,7 @@ export function SiteHeader() {
               href="/catalog"
               aria-current={exploreActive ? "page" : undefined}
               className={`${linkBase} ${
-                exploreActive ? "text-[#246548]" : "text-[#5f6d64] hover:text-[#1c2a22]"
+                exploreActive ? "text-brand-text" : "text-muted hover:text-ink"
               }`}
             >
               Explore
@@ -111,7 +115,7 @@ export function SiteHeader() {
 
             <Link
               href="/#how-it-works"
-              className={`${linkBase} text-[#5f6d64] hover:text-[#1c2a22]`}
+              className={`${linkBase} text-muted hover:text-ink`}
             >
               How it works
             </Link>
@@ -123,7 +127,7 @@ export function SiteHeader() {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-navigation"
-            className="grid size-9 place-items-center rounded-full border border-[#dce3db] bg-white text-[#1c2a22] transition-colors hover:bg-[#f1f5ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#246548] md:hidden"
+            className="grid size-9 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:hidden"
           >
             {open ? <X size={17} /> : <Menu size={17} />}
           </button>
@@ -133,7 +137,7 @@ export function SiteHeader() {
         <Link
           href="/"
           aria-label="GearNest home"
-          className="justify-self-center rounded-lg px-2 py-1 font-sans text-[20px] leading-none tracking-[-0.04em] text-[#1c2a22] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#246548]"
+          className="justify-self-center rounded-lg px-2 py-1 font-sans text-[20px] leading-none tracking-[-0.04em] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <span className="inline-grid place-items-center">
             <span
@@ -162,24 +166,37 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        {/* Right zone: theme toggle + pill Join/Dashboard button */}
+        {/* Right zone: sign out (desktop), theme toggle, pill Join/Dashboard button */}
         <div className="flex items-center gap-2 justify-self-end sm:gap-2.5">
+          {session && (
+            <button
+              type="button"
+              onClick={async () => {
+                await authClient.signOut();
+                window.location.href = "/";
+              }}
+              aria-label="Sign out"
+              title="Sign out"
+              className="hidden size-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted transition-colors duration-200 hover:border-line-danger hover:bg-danger-surface hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:grid"
+            >
+              <LogOut size={15} />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
             aria-pressed={dark}
             title={dark ? "Switch to light theme" : "Switch to dark theme"}
-            className="grid size-9 shrink-0 place-items-center rounded-full border border-[#dce3db] bg-white text-[#1c2a22] transition-colors duration-200 hover:bg-[#eef2ec] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#246548]"
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-colors duration-200 hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <span aria-hidden="true" className="text-[18px] leading-none">
-              {dark ? "☀" : "☾"}
-            </span>
+            {dark ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
           </button>
 
           <Link
             href={session ? dashboardHref : "/sign-up"}
-            className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-[#246548] px-4 text-[13px] font-bold text-white transition-colors duration-200 hover:bg-[#174c34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#246548]"
+            className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-brand px-4 text-[13px] font-bold text-on-brand transition-colors duration-200 hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {session ? "Dashboard" : "Join"}
           </Link>
@@ -190,7 +207,7 @@ export function SiteHeader() {
       {open && (
         <div
           id="mobile-navigation"
-          className="absolute inset-x-3 top-full z-50 mt-1 rounded-2xl border border-[#dce2d8] bg-white/95 p-2 shadow-[0_18px_40px_rgba(28,42,34,0.12)] backdrop-blur-xl sm:inset-x-6 md:hidden"
+          className="absolute inset-x-3 top-full z-50 mt-1 rounded-2xl border border-line bg-surface/95 p-2 shadow-[var(--shadow-drawer)] backdrop-blur-xl sm:inset-x-6 md:hidden"
         >
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             <Link
@@ -199,8 +216,8 @@ export function SiteHeader() {
               aria-current={exploreActive ? "page" : undefined}
               className={`flex min-h-11 items-center rounded-xl px-3 text-[14px] font-semibold transition-colors ${
                 exploreActive
-                  ? "bg-[#e7efe5] text-[#246548]"
-                  : "text-[#1c2a22] hover:bg-[#f3f6f1]"
+                  ? "bg-tint-green text-brand-text"
+                  : "text-ink hover:bg-surface-raised"
               }`}
             >
               Explore
@@ -208,19 +225,19 @@ export function SiteHeader() {
             <Link
               href="/#how-it-works"
               onClick={() => setOpen(false)}
-              className="flex min-h-11 items-center rounded-xl px-3 text-[14px] font-semibold text-[#1c2a22] transition-colors hover:bg-[#f3f6f1]"
+              className="flex min-h-11 items-center rounded-xl px-3 text-[14px] font-semibold text-ink transition-colors hover:bg-surface-raised"
             >
               How it works
             </Link>
 
-            <div className="my-1 h-px bg-[#e5e9e2]" />
-
-            {session ? (
+            {session && (
               <>
+                <div className="my-1 h-px bg-line" />
+
                 <Link
                   href={dashboardHref}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-11 items-center rounded-xl px-3 text-[14px] font-semibold text-[#1c2a22] transition-colors hover:bg-[#f3f6f1]"
+                  className="flex min-h-11 items-center rounded-xl px-3 text-[14px] font-semibold text-ink transition-colors hover:bg-surface-raised"
                 >
                   Dashboard
                 </Link>
@@ -231,19 +248,11 @@ export function SiteHeader() {
                     await authClient.signOut();
                     window.location.href = "/";
                   }}
-                  className="flex min-h-11 items-center rounded-xl px-3 text-left text-[14px] font-semibold text-[#b84e3a] transition-colors hover:bg-[#fff4f1]"
+                  className="flex min-h-11 items-center rounded-xl px-3 text-left text-[14px] font-semibold text-danger transition-colors hover:bg-danger-surface"
                 >
                   Sign out
                 </button>
               </>
-            ) : (
-              <Link
-                href="/sign-in"
-                onClick={() => setOpen(false)}
-                className="flex min-h-11 items-center rounded-xl px-3 text-[14px] font-semibold text-[#1c2a22] transition-colors hover:bg-[#f3f6f1]"
-              >
-                Sign in
-              </Link>
             )}
           </nav>
         </div>

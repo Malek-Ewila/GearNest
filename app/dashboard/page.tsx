@@ -31,8 +31,6 @@ export default function MemberDashboard() {
   const [notice, setNotice] = useState("");
 
   const load = () => {
-    setLoading(true);
-    setError("");
     fetch("/api/reservations")
       .then(async (response) => {
         const data = await response.json();
@@ -41,6 +39,12 @@ export default function MemberDashboard() {
       })
       .catch((err) => setError(err.message ?? "Could not load your reservations."))
       .finally(() => setLoading(false));
+  };
+
+  const refresh = () => {
+    setLoading(true);
+    setError("");
+    load();
   };
 
   useEffect(load, []);
@@ -55,7 +59,7 @@ export default function MemberDashboard() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       setNotice(`Cancelled reservation request for ${equipmentName}.`);
-      load();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not cancel the reservation.");
     } finally {
@@ -71,10 +75,10 @@ export default function MemberDashboard() {
         <div>
           <p className="eyebrow">Your GearNest</p>
           <h1 className="mt-2 text-[38px] font-semibold tracking-[-.07em] sm:text-[46px]">My reservations</h1>
-          <p className="mt-2 text-[13px] text-[#78837a]">Keep track of the gear you’ve requested and borrowed.</p>
+          <p className="mt-2 text-[13px] text-muted">Keep track of the gear you’ve requested and borrowed.</p>
         </div>
         <div className="flex gap-2">
-          <button className="btn btn-secondary" onClick={load} aria-label="Refresh reservations">
+          <button className="btn btn-secondary" onClick={refresh} aria-label="Refresh reservations">
             <RefreshCw size={15} /> Refresh
           </button>
           <Link className="btn btn-primary" href="/catalog">
@@ -101,17 +105,17 @@ export default function MemberDashboard() {
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <div className="card p-5">
-          <p className="text-[11px] font-bold uppercase tracking-[.1em] text-[#7f8a81]">In progress</p>
+          <p className="text-[11px] font-bold uppercase tracking-[.1em] text-subtle">In progress</p>
           <p className="mt-2 text-[31px] font-semibold tracking-[-.06em]">{active.length}</p>
         </div>
         <div className="card p-5">
-          <p className="text-[11px] font-bold uppercase tracking-[.1em] text-[#7f8a81]">Waiting for review</p>
+          <p className="text-[11px] font-bold uppercase tracking-[.1em] text-subtle">Waiting for review</p>
           <p className="mt-2 text-[31px] font-semibold tracking-[-.06em]">
             {items.filter((row) => row.reservation.status === "pending").length}
           </p>
         </div>
         <div className="card p-5">
-          <p className="text-[11px] font-bold uppercase tracking-[.1em] text-[#7f8a81]">Completed</p>
+          <p className="text-[11px] font-bold uppercase tracking-[.1em] text-subtle">Completed</p>
           <p className="mt-2 text-[31px] font-semibold tracking-[-.06em]">
             {items.filter((row) => row.reservation.status === "returned").length}
           </p>
@@ -120,7 +124,7 @@ export default function MemberDashboard() {
 
       <div className="mt-8 flex items-center justify-between">
         <h2 className="text-[20px] font-bold tracking-[-.04em]">Reservation history</h2>
-        <span className="text-[11px] text-[#859087]">{items.length} total</span>
+        <span className="text-[11px] text-subtle">{items.length} total</span>
       </div>
 
       {loading ? (
@@ -139,7 +143,7 @@ export default function MemberDashboard() {
                   <div className="flex items-start gap-4">
                     <div
                       className={`grid size-12 shrink-0 place-items-center rounded-[15px] ${
-                        overdue ? "bg-[#fff0eb] text-[#a95c47]" : "bg-[#edf2e8] text-[#4c7656]"
+                        overdue ? "bg-danger-surface text-danger" : "bg-tint-green text-brand-text"
                       }`}
                     >
                       <Package size={20} />
@@ -148,19 +152,19 @@ export default function MemberDashboard() {
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-[15px] font-bold tracking-[-.03em]">{equipmentName}</h3>
                         <StatusBadge status={reservation.status} />
-                        {overdue && <span className="pill bg-[#fff0eb] text-[#a95c47]">Overdue</span>}
+                        {overdue && <span className="pill bg-danger-surface text-danger">Overdue</span>}
                       </div>
-                      <p className="mt-1 text-[11px] font-medium text-[#879188]">
+                      <p className="mt-1 text-[11px] font-medium text-subtle">
                         {categoryName} · {reservation.quantity} {reservation.quantity === 1 ? "item" : "items"}
                       </p>
-                      <p className="mt-2 flex items-center gap-1.5 text-[12px] text-[#6d7b71]">
+                      <p className="mt-2 flex items-center gap-1.5 text-[12px] text-muted">
                         <CalendarDays size={13} />
-                        {reservation.startDate} <span className="text-[#a2aaa3]">→</span> {reservation.endDate}
+                        {reservation.startDate} <span className="text-subtle">→</span> {reservation.endDate}
                       </p>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="flex items-center gap-1.5 text-[11px] text-[#879188]">
+                    <span className="flex items-center gap-1.5 text-[11px] text-subtle">
                       <Clock3 size={13} />
                       Requested {new Date(reservation.createdAt).toLocaleDateString()}
                     </span>
@@ -184,11 +188,11 @@ export default function MemberDashboard() {
         </div>
       ) : (
         <div className="card mt-4 grid justify-items-center px-6 py-14 text-center">
-          <span className="grid size-14 place-items-center rounded-full bg-[#edf2e8] text-[#4c7656]">
+          <span className="grid size-14 place-items-center rounded-full bg-tint-green text-brand-text">
             <Package size={22} />
           </span>
           <h3 className="mt-4 text-[18px] font-bold tracking-[-.04em]">Nothing on your list yet</h3>
-          <p className="mt-2 max-w-sm text-[12px] leading-5 text-[#79857c]">
+          <p className="mt-2 max-w-sm text-[12px] leading-5 text-muted">
             Find the gear for your project and send your first reservation request.
           </p>
           <Link href="/catalog" className="btn btn-primary mt-5">

@@ -45,8 +45,6 @@ export default function StaffReservationsPage() {
   const [declineNote, setDeclineNote] = useState("");
 
   const load = () => {
-    setLoading(true);
-    setError("");
     fetch("/api/staff/reservations")
       .then(async (r) => {
         const d = await r.json();
@@ -55,6 +53,12 @@ export default function StaffReservationsPage() {
       })
       .catch((e) => setError(e.message ?? "Could not load reservations."))
       .finally(() => setLoading(false));
+  };
+
+  const refresh = () => {
+    setLoading(true);
+    setError("");
+    load();
   };
 
   useEffect(load, []);
@@ -72,7 +76,7 @@ export default function StaffReservationsPage() {
       if (!response.ok) throw new Error(data.error);
       setDecliningId(null);
       setDeclineNote("");
-      load();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update the reservation.");
     } finally {
@@ -93,16 +97,16 @@ export default function StaffReservationsPage() {
 
   return (
     <main className="page-wrap min-h-[70vh] py-10 sm:py-14">
-      <Link href="/staff" className="mb-5 inline-flex items-center gap-2 text-[12px] font-bold text-[#718078] hover:text-[#246548]">
+      <Link href="/staff" className="mb-5 inline-flex items-center gap-2 text-[12px] font-bold text-muted hover:text-brand-text">
         <ArrowLeft size={15} /> Staff overview
       </Link>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Staff workspace</p>
           <h1 className="mt-2 text-[36px] font-semibold tracking-[-.07em] sm:text-[44px]">Reservation desk</h1>
-          <p className="mt-2 text-[13px] text-[#78837a]">Review requests and keep every handoff up to date.</p>
+          <p className="mt-2 text-[13px] text-muted">Review requests and keep every handoff up to date.</p>
         </div>
-        <button className="btn btn-secondary" onClick={load}>
+        <button className="btn btn-secondary" onClick={refresh}>
           <RefreshCw size={15} /> Refresh
         </button>
       </div>
@@ -126,8 +130,8 @@ export default function StaffReservationsPage() {
               onClick={() => setFilter(value)}
               className={`rounded-full border px-4 py-2 text-[11px] font-bold transition ${
                 filter === value
-                  ? "border-[#246548] bg-[#246548] text-white"
-                  : "border-[#e1e6df] bg-white text-[#6e7a71] hover:border-[#aac5ad]"
+                  ? "border-brand bg-brand text-on-brand"
+                  : "border-line bg-surface text-muted hover:border-line-brand"
               }`}
             >
               {label}
@@ -140,7 +144,7 @@ export default function StaffReservationsPage() {
           <button
             type="button"
             onClick={() => setFilter("overdue")}
-            className="flex items-center gap-1.5 text-[11px] font-bold text-[#aa5943] hover:underline"
+            className="flex items-center gap-1.5 text-[11px] font-bold text-danger hover:underline"
           >
             <Clock3 size={14} /> {overdueCount} overdue
           </button>
@@ -166,7 +170,7 @@ export default function StaffReservationsPage() {
                   <div className="flex min-w-0 items-start gap-4">
                     <div
                       className={`grid size-12 shrink-0 place-items-center rounded-[15px] ${
-                        overdue ? "bg-[#fff0eb] text-[#a95c47]" : "bg-[#edf2e8] text-[#4c7656]"
+                        overdue ? "bg-danger-surface text-danger" : "bg-tint-green text-brand-text"
                       }`}
                     >
                       <Package size={20} />
@@ -175,17 +179,17 @@ export default function StaffReservationsPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-[15px] font-bold tracking-[-.03em]">{equipmentName}</h2>
                         <StatusBadge status={reservation.status} />
-                        {overdue && <span className="pill bg-[#fff0eb] text-[#a95c47]">Overdue</span>}
+                        {overdue && <span className="pill bg-danger-surface text-danger">Overdue</span>}
                       </div>
-                      <p className="mt-1 text-[11px] text-[#879188]">
+                      <p className="mt-1 text-[11px] text-subtle">
                         {categoryName} · {reservation.quantity} {reservation.quantity === 1 ? "item" : "items"}
                       </p>
-                      <p className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#6d7b71]">
+                      <p className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted">
                         <span className="flex items-center gap-1">
                           <CalendarDays size={13} />
                           {reservation.startDate} → {reservation.endDate}
                         </span>
-                        <span className="text-[#b2bbb3]">·</span>
+                        <span className="text-subtle">·</span>
                         <span>
                           {memberName} ({memberEmail})
                         </span>
@@ -242,7 +246,7 @@ export default function StaffReservationsPage() {
 
                 {showDeclineForm && (
                   <form
-                    className="mt-4 flex flex-col gap-2 rounded-xl border border-[#f0d6cf] bg-[#fff8f6] p-3 sm:flex-row sm:items-center"
+                    className="mt-4 flex flex-col gap-2 rounded-xl border border-line-danger bg-danger-surface p-3 sm:flex-row sm:items-center"
                     onSubmit={(event) => {
                       event.preventDefault();
                       action(reservation.id, "reject", declineNote);
@@ -254,7 +258,7 @@ export default function StaffReservationsPage() {
                       value={declineNote}
                       onChange={(event) => setDeclineNote(event.target.value)}
                       placeholder="Optional note for the member (e.g., maintenance scheduled)"
-                      className="min-h-10 flex-1 rounded-lg border border-[#e6cbc4] bg-white px-3 text-[12px]"
+                      className="min-h-10 flex-1 rounded-lg border border-line-strong bg-surface px-3 text-[12px]"
                     />
                     <div className="flex gap-2">
                       <button type="submit" disabled={busy === reservation.id} className="btn btn-danger min-h-10 px-4 text-[12px]">
@@ -281,9 +285,9 @@ export default function StaffReservationsPage() {
         </div>
       ) : (
         <div className="card mt-5 grid justify-items-center px-6 py-14 text-center">
-          <Package size={23} className="text-[#75917a]" />
+          <Package size={23} className="text-brand-text" />
           <h2 className="mt-3 text-[17px] font-bold">No requests in this view</h2>
-          <p className="mt-1 text-[12px] text-[#7c887f]">Choose another status filter to see more.</p>
+          <p className="mt-1 text-[12px] text-muted">Choose another status filter to see more.</p>
         </div>
       )}
     </main>

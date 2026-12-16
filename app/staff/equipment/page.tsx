@@ -183,14 +183,14 @@ export default function StaffEquipmentPage() {
 
   return (
     <main className="page-wrap min-h-[70vh] py-10 sm:py-14">
-      <Link href="/staff" className="mb-5 inline-flex items-center gap-2 text-[12px] font-bold text-[#718078] hover:text-[#246548]">
+      <Link href="/staff" className="mb-5 inline-flex items-center gap-2 text-[12px] font-bold text-muted hover:text-brand-text">
         <ArrowLeft size={15} /> Staff overview
       </Link>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Staff workspace</p>
           <h1 className="mt-2 text-[36px] font-semibold tracking-[-.07em] sm:text-[44px]">Collection manager</h1>
-          <p className="mt-2 text-[13px] text-[#78837a]">Keep the shared collection accurate and easy to explore.</p>
+          <p className="mt-2 text-[13px] text-muted">Keep the shared collection accurate and easy to explore.</p>
         </div>
         <span className="pill pill-approved">{items.filter((item) => !item.archived).length} active items</span>
       </div>
@@ -208,7 +208,7 @@ export default function StaffEquipmentPage() {
               <p className="eyebrow">{editing ? "Edit collection item" : "Add to the collection"}</p>
               <h2 className="mt-1 text-[20px] font-bold tracking-[-.05em]">{editing ? "Update gear" : "New equipment"}</h2>
             </div>
-            <span className="grid size-10 place-items-center rounded-[14px] bg-[#edf2e8] text-[#4e7957]">
+            <span className="grid size-10 place-items-center rounded-[14px] bg-tint-green text-brand-text">
               <Boxes size={19} />
             </span>
           </div>
@@ -232,7 +232,7 @@ export default function StaffEquipmentPage() {
             <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="What is this gear useful for?" required minLength={10} />
           </label>
           <label className="field">
-            Usage guidelines <span className="font-normal text-[#8b958d]">(optional)</span>
+            Usage guidelines <span className="font-normal text-subtle">(optional)</span>
             <textarea value={form.usageGuidelines} onChange={(e) => setForm({ ...form, usageGuidelines: e.target.value })} placeholder="Anything members should know before borrowing?" />
           </label>
           <div className="grid grid-cols-2 gap-3">
@@ -241,7 +241,7 @@ export default function StaffEquipmentPage() {
               <input type="number" min={1} value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} required />
             </label>
             <label className="field">
-              Photo URL <span className="font-normal text-[#8b958d]">(optional)</span>
+              Photo URL <span className="font-normal text-subtle">(optional)</span>
               <input type="url" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://…" />
             </label>
           </div>
@@ -272,13 +272,13 @@ export default function StaffEquipmentPage() {
                 <p className="eyebrow">Your collection</p>
                 <h2 className="mt-1 text-[20px] font-bold tracking-[-.05em]">Equipment & tools</h2>
               </div>
-              <span className="text-[11px] text-[#849087]">{items.length} total</span>
+              <span className="text-[11px] text-subtle">{items.length} total</span>
             </div>
             <div className="mt-4 grid gap-2">
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className={`flex flex-col gap-3 rounded-xl border border-[#e9ede6] p-3 sm:flex-row sm:items-center sm:justify-between ${
+                  className={`flex flex-col gap-3 rounded-xl border border-line p-3 sm:flex-row sm:items-center sm:justify-between ${
                     item.archived ? "opacity-70" : ""
                   }`}
                 >
@@ -287,7 +287,7 @@ export default function StaffEquipmentPage() {
                       <p className="truncate text-[13px] font-bold">{item.name}</p>
                       {item.archived && <span className="pill pill-returned">Archived</span>}
                     </div>
-                    <p className="mt-1 text-[10px] text-[#849087]">
+                    <p className="mt-1 text-[10px] text-subtle">
                       {item.categoryName} · {item.quantity} available total
                     </p>
                   </div>
@@ -307,7 +307,7 @@ export default function StaffEquipmentPage() {
                   )}
                 </div>
               ))}
-              {!items.length && <p className="py-6 text-center text-[12px] text-[#849087]">No equipment added yet.</p>}
+              {!items.length && <p className="py-6 text-center text-[12px] text-subtle">No equipment added yet.</p>}
             </div>
           </section>
 
@@ -317,11 +317,11 @@ export default function StaffEquipmentPage() {
                 <p className="eyebrow">Organize the collection</p>
                 <h2 className="mt-1 text-[20px] font-bold tracking-[-.05em]">Categories</h2>
               </div>
-              <span className="text-[11px] text-[#849087]">{categories.length} categories</span>
+              <span className="text-[11px] text-subtle">{categories.length} categories</span>
             </div>
             <form onSubmit={addCategory} className="mt-4 flex gap-2">
               <input
-                className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#dce3db] bg-white px-3 text-[12px]"
+                className="min-h-11 min-w-0 flex-1 rounded-xl border border-line-strong bg-surface px-3 text-[12px]"
                 placeholder="New category name"
                 value={categoryName}
                 onChange={(e) => setCategoryName(e.target.value)}
@@ -341,7 +341,7 @@ export default function StaffEquipmentPage() {
                       event.preventDefault();
                       saveCategoryRename(category.id);
                     }}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#bad1bd] bg-white py-1 pl-3 pr-1.5"
+                    className="inline-flex items-center gap-1 rounded-full border border-line-brand bg-surface py-1 pl-3 pr-1.5"
                   >
                     <input
                       value={editingCategoryName}
@@ -352,12 +352,12 @@ export default function StaffEquipmentPage() {
                       aria-label={`Rename ${category.name}`}
                       className="w-28 bg-transparent text-[11px] font-semibold outline-none"
                     />
-                    <button type="submit" className="grid size-6 place-items-center rounded-full bg-[#e2f4e9] text-[#286347]" aria-label="Save category name">
+                    <button type="submit" className="grid size-6 place-items-center rounded-full bg-tint-green text-success" aria-label="Save category name">
                       <Check size={12} />
                     </button>
                     <button
                       type="button"
-                      className="grid size-6 place-items-center rounded-full hover:bg-[#edf0ec]"
+                      className="grid size-6 place-items-center rounded-full hover:bg-surface-raised"
                       onClick={() => setEditingCategoryId(null)}
                       aria-label="Cancel rename"
                     >
@@ -367,12 +367,12 @@ export default function StaffEquipmentPage() {
                 ) : (
                   <span
                     key={category.id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#e5eae2] bg-[#f7f8f5] py-1 pl-3 pr-1.5 text-[11px] font-semibold text-[#536157]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted py-1 pl-3 pr-1.5 text-[11px] font-semibold text-muted"
                   >
                     {category.name}
                     <button
                       type="button"
-                      className="grid size-6 place-items-center rounded-full hover:bg-[#e2f4e9] hover:text-[#246548]"
+                      className="grid size-6 place-items-center rounded-full hover:bg-tint-green hover:text-brand-text"
                       onClick={() => {
                         setEditingCategoryId(category.id);
                         setEditingCategoryName(category.name);
@@ -383,7 +383,7 @@ export default function StaffEquipmentPage() {
                     </button>
                     <button
                       type="button"
-                      className="grid size-6 place-items-center rounded-full hover:bg-[#ffebe6] hover:text-[#a54b3b]"
+                      className="grid size-6 place-items-center rounded-full hover:bg-danger-surface hover:text-danger"
                       onClick={() => deleteCategory(category)}
                       aria-label={`Delete ${category.name} category`}
                     >
@@ -393,7 +393,7 @@ export default function StaffEquipmentPage() {
                 ),
               )}
             </div>
-            <p className="mt-3 text-[10px] leading-5 text-[#8a948b]">Categories with equipment assigned can’t be deleted.</p>
+            <p className="mt-3 text-[10px] leading-5 text-subtle">Categories with equipment assigned can’t be deleted.</p>
           </section>
         </div>
       </div>

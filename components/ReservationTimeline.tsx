@@ -21,12 +21,12 @@ export function ReservationTimeline({ events }: { events: TimelineEvent[] }) {
   const latestNote = [...events].reverse().find((event) => event.note)?.note;
 
   return (
-    <div className="mt-3 border-t border-[#edf0eb] pt-3">
+    <div className="mt-3 border-t border-line pt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#4e6456] hover:text-[#246548]"
+          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-muted hover:text-brand-text"
           aria-expanded={open}
         >
           <History size={13} />
@@ -34,20 +34,20 @@ export function ReservationTimeline({ events }: { events: TimelineEvent[] }) {
           {open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
         </button>
         {!open && latestNote && (
-          <p className="truncate text-[11px] text-[#758078]">Latest note: {latestNote}</p>
+          <p className="truncate text-[11px] text-muted">Latest note: {latestNote}</p>
         )}
       </div>
 
       {open && (
-        <ol className="mt-3 grid gap-2 border-l-2 border-[#e3e9df] pl-3">
+        <ol className="mt-3 grid gap-2 border-l-2 border-line pl-3">
           {events.map((event) => (
-            <li key={event.id} className="text-[11px] leading-5 text-[#5b695f]">
+            <li key={event.id} className="text-[11px] leading-5 text-muted">
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={event.toStatus} />
-                <span className="font-semibold text-[#314137]">{event.actorName}</span>
-                <span className="text-[#8a948c]">· {new Date(event.createdAt).toLocaleString()}</span>
+                <span className="font-semibold text-ink">{event.actorName}</span>
+                <span className="text-subtle">· {new Date(event.createdAt).toLocaleString()}</span>
               </div>
-              {event.note && <p className="mt-1 text-[#6b786e]">{event.note}</p>}
+              {event.note && <p className="mt-1 text-muted">{event.note}</p>}
             </li>
           ))}
         </ol>
