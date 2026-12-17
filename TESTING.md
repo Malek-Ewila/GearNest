@@ -5,7 +5,7 @@ This project uses local CLI tools orchestrated through npm scripts and OpenCode 
 ## Quick Start
 
 ```powershell
-# One-time: copy the test environment template and fill in local test-only values
+# One-time: copy the test environment template and fill in test-only values
 Copy-Item .env.test.example .env.test
 
 # Ensure the isolated test database exists and the dev DB user has access to it
@@ -23,7 +23,7 @@ In OpenCode you can also type **"Run a complete project quality audit"** or run 
 | Type checking | TypeScript `5.9.3` | `npm run typecheck` (`tsc --noEmit`) | `reports/quality-audit/<run>/typecheck.log` |
 | Linting | ESLint `10.17.0` + `eslint-config-next@16.4.6` | `npm run lint` (`eslint.config.mjs`) | `reports/quality-audit/<run>/eslint.json` |
 | Production build | Next.js `16.4.6` | `npm run build` | `reports/quality-audit/<run>/build.log` |
-| Unit tests | Node `node:test` + `tsx` (existing suite, 6 tests) | `npm test` | `reports/quality-audit/<run>/unit-tests.log` |
+| Unit tests | Node `node:test` + `tsx` (current suite, 13 tests) | `npm test` | `reports/quality-audit/<run>/unit-tests.log` |
 | E2E, authz, availability | Playwright Test `1.66.0` | `npm run test:e2e` (`e2e/`, `playwright.config.ts`) | `reports/playwright/results.json`, `results.xml`, `html/index.html`, `artifacts/` |
 | Accessibility scans | `@axe-core/playwright` `4.14.1` (WCAG A/AA tags) | Part of Playwright (`e2e/accessibility.spec.ts`) or `npm run test:accessibility` | `reports/accessibility/axe-*.json`, traces/screenshots in Playwright artifacts |
 | Dependency audit | `npm audit` | `npm run audit:deps` | `reports/quality-audit/<run>/dependency-audit.json` |
@@ -61,21 +61,24 @@ Playwright tests cover public smoke checks, unauthenticated/member/staff authori
 
 ## Isolated Test Database Safeguards
 
-- `.env.test` is gitignored; copy `.env.test.example` and use local test-only credentials.
-- `DATABASE_URL` in `.env.test` must be local (`localhost`, `127.0.0.1`, or loopback) and its database name **must end with `_test`** and must not be `gearnest`.
+- `.env.test` is gitignored; copy `.env.test.example` and use test-only credentials.
+- `DATABASE_URL` in `.env.test` must use `mysql://` and its database name **must end with `_test`** and must not be `gearnest`.
+- Local hosts (`localhost`, `127.0.0.1`, or loopback) are allowed by default. A non-local host is rejected unless `.env.test` explicitly sets `ALLOW_REMOTE_TEST_DB=true`, and the `*_test` database-name guard still applies. Use a dedicated remote test database/service; reset scripts drop and recreate the target database.
 - `.env.test` values override inherited shell variables for test scripts, preventing accidental fallback to the development database.
-- `scripts/test-db-reset.ts` re-validates the database name immediately before `DROP DATABASE`/`CREATE DATABASE`; it refuses to run otherwise.
+- `scripts/test-db-reset.ts` re-validates the database URL and database name immediately before `DROP DATABASE`/`CREATE DATABASE`; it refuses to run otherwise.
 - The Playwright web server receives the guarded test `DATABASE_URL`, `BETTER_AUTH_URL`, and `BETTER_AUTH_SECRET`; `reuseExistingServer` is `false`, so an unknown server on port `3100` is rejected rather than reused.
 - E2E tests create additional member accounts in the test database at runtime; no production data is used and the development `gearnest` database is never modified.
 - The audit script does not print environment variables or credentials.
 
-One-time local setup (run manually with your local MySQL admin account; do not store admin credentials in files):
+Local MySQL setup (optional; only needed when `.env.test` points at a local database; run manually with your local MySQL admin account and do not store admin credentials in files):
 
 ```sql
 CREATE DATABASE IF NOT EXISTS gearnest_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 GRANT ALL PRIVILEGES ON gearnest_test.* TO 'gearnest'@'%';
 FLUSH PRIVILEGES;
 ```
+
+Remote test database option: provision a Railway test-only MySQL service (or a `gearnest_test` database on a test service), set its public URL as `DATABASE_URL` in `.env.test`, and add `ALLOW_REMOTE_TEST_DB=true`. The user in that URL must be able to create/drop that `*_test` database for `npm run test:e2e:db`. Never set `ALLOW_REMOTE_TEST_DB=true` for a production database URL.
 
 ## Unified Audit & Report Analysis
 
@@ -131,10 +134,10 @@ The final audit summary never claims readiness unless the configured gates actua
 ## Environment Requirements
 
 - Node.js `24.20.0` (Lighthouse 13 requires Node `>=22.19`), npm `11.19.0`.
-- Local MySQL 8.4 container (`docker compose up -d`) and the `gearnest_test` database with grants for the dev user.
+- MySQL 8.4 for tests: either a dedicated Railway test database with `ALLOW_REMOTE_TEST_DB=true` in `.env.test` and a database name ending in `_test`, or an optional local MySQL 8.4 instance/container (for example `docker compose up -d` with `MYSQL_PASSWORD`/`MYSQL_ROOT_PASSWORD` set in `.env`) with the `gearnest_test` database and grants. Normal development uses Railway MySQL and does not require local Docker or local MySQL.
 - `.env.test` filled from `.env.test.example` (gitignored).
 - Playwright Chromium already installed (`npx playwright install chromium` if missing). Lighthouse uses Playwright's Chromium executable.
-- Docker Desktop running for ZAP. The ZAP image is pulled once (`ghcr.io/zaproxy/zaproxy:stable`); Java 21 is present on this machine but the container includes its own runtime.
+- Docker Desktop running for ZAP only. The ZAP image is pulled once (`ghcr.io/zaproxy/zaproxy:stable`); Java 21 is present on this machine but the container includes its own runtime.
 - `quality:audit` removes `.next` before `next build` to avoid stale Windows/Turbopack cache errors. Standalone `npm run build` may require deleting `.next` if it has been left in a broken state by an interrupted build.
 
 ## Known Limitations
@@ -147,16 +150,20 @@ The final audit summary never claims readiness unless the configured gates actua
 - **Screenshot/video traces**: retained only on failed Playwright tests; reports live under gitignored `reports/` and are overwritten on later runs (per-run summaries preserve counts/paths).
 - **No CI pipeline**: tools run locally; Lighthouse CI (`@lhci/cli`) was intentionally not added because a CI server is not configured.
 
-## Current Verified Results
+## Verified Results
 
-Following remediation of the blocking audit findings, the verified results are:
+Latest local verification of the cloud-migration changes:
 
-- ESLint: 0 errors and 4 non-blocking warnings remain (`@next/next/no-img-element`, two `@next/next/no-location-assign-relative-destination`, and `import/no-anonymous-default-export`).
 - TypeScript (`npm run typecheck`): passed.
-- Production build (`npm run build`): passed.
-- Node unit tests (`npm test`): 6/6 passed.
-- Playwright (`npm run test:e2e`): 14/14 passed.
-- Axe-core accessibility scans: 0 violations across `/`, `/catalog`, `/sign-in`, and `/sign-up`.
+- ESLint (`npm run lint`): 0 errors and 4 non-blocking warnings remain (`@next/next/no-img-element`, two `@next/next/no-location-assign-relative-destination`, and `import/no-anonymous-default-export`).
+- Production build (`npm run build`): passed. The build also passed with the local MySQL container unavailable, confirming the build does not require a live database connection.
+- Node unit tests (`npm test`): 13/13 passed (including new URL/configuration and remote-test-database guard tests).
+- Drizzle migration validation: `npx drizzle-kit check` passed; the isolated local `gearnest_test` database was reset, migrated, and seeded successfully against MySQL 8.4.
+- Playwright E2E and axe accessibility (`npm run test:e2e`): 14/14 passed; axe-core scans reported 0 violations across `/`, `/catalog`, `/sign-in`, and `/sign-up`.
+- Cloud verification: **not performed**. Railway MySQL connectivity, Vercel deployment, production environment variables, and cloud migrations still require real credentials and deployment testing.
+
+Previously recorded local audit findings (not re-run in the latest cloud-migration verification pass):
+
 - npm audit: 4 moderate dev-tooling findings via `drizzle-kit` → `esbuild`; 0 high/critical.
 - ZAP passive baseline: 0 high, 2 medium (missing CSP header, missing anti-clickjacking header), 6 low, 2 informational.
 - Lighthouse: passed the configured desktop thresholds.

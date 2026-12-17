@@ -1,5 +1,13 @@
 # GearNest Architecture & Design Decisions
 
+## Deployment Configuration
+
+- **Database**: The app connects to MySQL through `DATABASE_URL` (Railway in cloud deployments). Local hardcoded fallback credentials and localhost URLs are not used. `lib/db/connection.ts` validates `DATABASE_URL`, preserves the `mysql2` pool settings, and reuses one pool per process/warm serverless instance.
+- **Auth**: `BETTER_AUTH_URL` sets the public auth base URL and must be configured in production (for example `https://your-app.vercel.app`). `BETTER_AUTH_SECRET` is required in production. Additional origins are supplied with `BETTER_AUTH_TRUSTED_ORIGINS`; no LAN IP is hardcoded.
+- **Build vs runtime**: Next.js pages/API routes do not connect to MySQL during `next build`. `DATABASE_URL` is read when server-side database/auth modules initialize at runtime.
+- **Migrations**: `npm run db:migrate` uses `drizzle.config.ts` and `DATABASE_URL`; `drizzle/` remains the source of schema changes. Test resets only target guarded `*_test` databases.
+- **External hosts**: Vercel must use the Railway public MySQL URL (TCP proxy/public networking), while `BETTER_AUTH_URL` must match the deployed public app origin. See `README.md` for required Railway/Vercel variables.
+
 ## 1. Data Model (`lib/db/schema.ts`)
 
 - **Users, Sessions, Accounts, Verifications**: Managed by Better Auth with a custom `role` enum (`member` | `staff`, defaulting to `member` and non-assignable on public sign-up).
