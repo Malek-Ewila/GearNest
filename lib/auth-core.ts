@@ -4,25 +4,29 @@ import type { db as DbType } from "./db/connection";
 import { accounts, sessions, users, verifications } from "./db/schema";
 
 export function createAuth(database: typeof DbType) {
-  if (process.env.NODE_ENV === "production" && !process.env.BETTER_AUTH_SECRET) {
+  const isProduction = process.env.NODE_ENV === "production";
+  const authSecret = process.env.BETTER_AUTH_SECRET;
+  if (isProduction && !authSecret) {
     throw new Error("BETTER_AUTH_SECRET is required in production.");
   }
 
+  const baseURL = process.env.BETTER_AUTH_URL ?? (isProduction ? undefined : "http://localhost:3000");
+  if (!baseURL) {
+    throw new Error("BETTER_AUTH_URL is required in production.");
+  }
+
   const trustedOrigins = [
-    process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+    baseURL,
     ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(",").map((s) => s.trim()).filter(Boolean) ?? []),
   ];
-  if (process.env.NODE_ENV !== "production") {
-    trustedOrigins.push("http://192.168.1.10:3000");
-  }
 
   const googleClientId = process.env.GOOGLE_CLIENT_ID;
   const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
   return betterAuth({
     appName: "GearNest",
-    baseURL: process.env.BETTER_AUTH_URL,
-    secret: process.env.BETTER_AUTH_SECRET ?? "local-development-secret-do-not-use-in-production-32-chars",
+    baseURL,
+    secret: authSecret ?? "local-development-secret-do-not-use-in-production-32-chars",
     database: drizzleAdapter(database, {
       provider: "mysql",
       schema: { user: users, session: sessions, account: accounts, verification: verifications },

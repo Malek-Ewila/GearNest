@@ -33,7 +33,7 @@ async function main() {
   const memberEmail = process.env.SEED_MEMBER_EMAIL;
   const memberPassword = process.env.SEED_MEMBER_PASSWORD;
   if (!staffEmail || !staffPassword || !memberEmail || !memberPassword) {
-    throw new Error("Set the seed account email and password values in .env or .env.local first.");
+    throw new Error("Set the seed account email and password values in the environment or .env first.");
   }
   if (staffPassword.length < 8 || memberPassword.length < 8) {
     throw new Error("Demo passwords must be at least 8 characters.");

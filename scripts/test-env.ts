@@ -12,7 +12,7 @@ type TestEnv = Record<string, string | undefined>;
  */
 export function loadTestEnv(): TestEnv {
   if (!existsSync(TEST_ENV_FILE)) {
-    throw new Error(`Missing ${TEST_ENV_FILE}. Copy .env.test.example to .env.test and fill in local test values.`);
+    throw new Error(`Missing ${TEST_ENV_FILE}. Copy .env.test.example to .env.test and fill in test-only values.`);
   }
   const parsed = parseEnv(readFileSync(TEST_ENV_FILE, "utf8"));
   const loaded: TestEnv = {};
@@ -25,10 +25,14 @@ export function loadTestEnv(): TestEnv {
 }
 
 /**
- * Validates that a database URL points at an explicitly isolated local test
- * database. Throws without echoing credentials.
+ * Validates that a database URL points at an explicitly isolated test
+ * database. Remote hosts require an explicit opt-in so test tooling cannot
+ * accidentally reset a production database. Throws without echoing credentials.
  */
-export function assertTestDatabaseUrl(rawUrl: string | undefined): { databaseUrl: string; databaseName: string } {
+export function assertTestDatabaseUrl(
+  rawUrl: string | undefined,
+  env: Record<string, string | undefined> = process.env,
+): { databaseUrl: string; databaseName: string } {
   if (!rawUrl) throw new Error("DATABASE_URL is not set for the test environment.");
   let url: URL;
   try {
@@ -42,8 +46,10 @@ export function assertTestDatabaseUrl(rawUrl: string | undefined): { databaseUrl
   }
 
   const localHosts = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
-  if (!localHosts.has(url.hostname)) {
-    throw new Error(`Refusing test database access on non-local host "${url.hostname}".`);
+  if (!localHosts.has(url.hostname) && env.ALLOW_REMOTE_TEST_DB !== "true") {
+    throw new Error(
+      `Refusing test database access on non-local host "${url.hostname}". Use a local isolated *_test database, or explicitly set ALLOW_REMOTE_TEST_DB=true for a dedicated remote test database.`,
+    );
   }
 
   const databaseName = decodeURIComponent(url.pathname.replace(/^\//, ""));
